@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Python Decisions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f8fb;--grid:#dbe4f0;--panel:#fff;--ink:#1b2433;--mute:#5b677a;--line:#c9d3e2;--accent:#1f4fd8;--accent-ink:#fff;--ok:#12794a;--bad:#b3261e;--code:#0f1b33;--code-ink:#e8eefc}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--grid:#1c2535;--panel:#171e2b;--ink:#e6ebf5;--mute:#98a4b8;--line:#2d3850;--accent:#7a9cff;--accent-ink:#0b1226;--ok:#4cc98b;--bad:#ff8a80;--code:#0a0f19;--code-ink:#e6ebf5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{margin:0 0 14px;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{font:inherit;font-size:.95rem;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.tab[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:bold}
+.tab.done::after{content:" ✓";color:var(--ok);font-weight:bold}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.2rem}
+.card p{margin:.4em 0;max-width:70ch}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+.card code.ex{display:block;white-space:pre;overflow:auto;margin:10px 0;padding:10px 12px;border-radius:6px;background:var(--code);color:var(--code-ink);font-size:.95rem;line-height:1.5}
+details{margin-top:8px;color:var(--mute)}
+summary{cursor:pointer}
+textarea{width:100%;height:200px;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--code);color:var(--code-ink);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;tab-size:4}
+.bar{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+button.act{font:inherit;padding:8px 18px;border-radius:6px;border:1px solid var(--accent);cursor:pointer;background:var(--accent);color:var(--accent-ink);font-weight:bold}
+button.alt{background:transparent;color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.label{font-size:.9rem;color:var(--mute);margin:0 0 6px}
+pre#out{margin:0;min-height:90px;max-height:260px;overflow:auto;white-space:pre-wrap;background:var(--code);color:var(--code-ink);border-radius:6px;padding:12px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#inrow{display:none;gap:8px;margin-top:8px}
+#inrow input{flex:1;min-width:0;padding:8px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);font:15px ui-monospace,Menlo,Consolas,monospace}
+.res{margin:6px 0;padding:8px 10px;border-left:4px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}
+.res.pass{border-color:var(--ok)}.res.fail{border-color:var(--bad)}
+.res b.p{color:var(--ok)}.res b.f{color:var(--bad)}
+.res code{white-space:pre-wrap;font-size:.9rem}
+.note{color:var(--mute);font-size:.85rem;margin-top:18px}
+.namebox{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.namebox label{font-weight:bold}
+.namebox input{flex:1;min-width:180px;max-width:360px;padding:8px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);font:16px Georgia,serif}
+.stamp{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--ok);color:#fff;font-weight:bold;font-size:1.05rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Python Decisions</h1>
+<p class="sub">Teach your programs to make choices with if and else.</p>
+<div class="card namebox"><label for="sname">Your first and last name:</label><input id="sname" autocomplete="off" placeholder="Type your name before you start"></div>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="lesson"></div>
+<div class="card">
+<p class="label">Your code</p>
+<textarea id="code" spellcheck="false" aria-label="Python code editor"></textarea>
+<div class="bar"><button class="act" id="run">Run</button><button class="act alt" id="check">Check my answer</button><button class="act alt" id="reset">Reset code</button></div>
+</div>
+<div class="card">
+<p class="label">Output</p>
+<pre id="out" aria-live="polite"></pre>
+<div id="inrow"><input id="inbox" aria-label="Type your answer and press Enter" placeholder="Type here and press Enter"><button class="act" id="send">Enter</button></div>
+<div id="results"></div>
+</div>
+<p class="note">Progress is not saved if you close or refresh this page. Code runs inside your own browser.</p>
+</div>
+<script src="skulpt.min.js"></script>
+<script src="skulpt-stdlib.js"></script>
+<script>
+var EX=[
+{t:"True or false",
+ d:"Programs make decisions by asking yes-or-no questions called <strong>comparisons</strong>. Python answers with <code>True</code> or <code>False</code>.<br>&bull; <code>&gt;</code> greater than, <code>&lt;</code> less than<br>&bull; <code>&gt;=</code> greater than or equal to, <code>&lt;=</code> less than or equal to<br>&bull; <code>==</code> is equal to (two equal signs!)<br><br>One <code>=</code> stores a value in a variable. Two <code>==</code> asks a question.<br><br><strong>Your turn:</strong> print these two comparisons, one per line: <code>10 &gt; 3</code> and <code>2 == 5</code>. You should see <code>True</code> then <code>False</code>.",
+ h:"<code>print(10 &gt; 3)</code> on the first line and <code>print(2 == 5)</code> on the second. No quotes.",
+ s:"# print 10 > 3\n\n# print 2 == 5\n",
+ tests:[{inp:[],text:"True\nFalse"}]},
+{t:"Your first if",
+ d:"An <code>if</code> statement runs code only when a comparison is <code>True</code>. Two rules:<br>1. The <code>if</code> line ends with a colon <code>:</code><br>2. The code inside is <strong>indented</strong> (press Tab once).<code class=\"ex\">temp = 85\nif temp &gt; 80:\n    print(\"It's hot!\")</code><strong>Your turn:</strong> the program asks for an age. If the age is 16 or more, print <code>You can drive!</code> If not, print nothing.",
+ h:"<code>if age &gt;= 16:</code> then on the next line, indented, <code>print(\"You can drive!\")</code>",
+ s:"age = int(input(\"How old are you? \"))\n# write your if statement below\n",
+ tests:[{inp:["17"],text:"You can drive!"},{inp:["16"],text:"You can drive!"},{inp:["12"],text:""}]},
+{t:"If / else",
+ d:"<code>else</code> gives the program something to do when the comparison is <code>False</code>. <code>else</code> lines up with <code>if</code> and also ends with a colon.<code class=\"ex\">if temp &gt; 80:\n    print(\"It's hot!\")\nelse:\n    print(\"It's not hot.\")</code><strong>Your turn:</strong> ask for a test score. If it is 70 or more, print <code>Pass</code>. Otherwise print <code>Not yet</code>.",
+ h:"<code>if score &gt;= 70:</code>, indented <code>print(\"Pass\")</code>, then <code>else:</code> and indented <code>print(\"Not yet\")</code>.",
+ s:"score = int(input(\"Test score: \"))\n# if / else below\n",
+ tests:[{inp:["85"],text:"Pass"},{inp:["70"],text:"Pass"},{inp:["42"],text:"Not yet"}]},
+{t:"Remainders with %",
+ d:"The <code>%</code> sign is called <strong>modulus</strong>. It gives the <strong>remainder</strong> after dividing, like in long division.<br><br>17 &divide; 5 = 3 remainder <strong>2</strong>, so <code>17 % 5</code> is <code>2</code>.<br>20 &divide; 4 = 5 remainder <strong>0</strong>, so <code>20 % 4</code> is <code>0</code>.<br><br>Think of sharing cookies: 17 cookies shared by 5 friends gives each friend 3, with <strong>2 left over</strong>. Modulus finds the leftovers.<code class=\"ex\">print(17 % 5)</code>prints <code>2</code><br><br><strong>Your turn:</strong> ask for the number of cookies and the number of friends. Print how many cookies are left over.",
+ h:"<code>print(cookies % friends)</code>. Both inputs need <code>int()</code> so Python treats them as numbers.",
+ s:"cookies = int(input(\"How many cookies? \"))\nfriends = int(input(\"How many friends? \"))\n# print the leftover cookies\n",
+ tests:[{inp:["17","5"],text:"2"},{inp:["20","4"],text:"0"},{inp:["9","2"],text:"1"}]},
+{t:"Even or odd",
+ d:"Modulus is how a program tells even numbers from odd ones. Divide by 2: an even number has remainder <code>0</code>, and an odd number has remainder <code>1</code>.<br>&bull; <code>8 % 2</code> is <code>0</code>, so 8 is even<br>&bull; <code>7 % 2</code> is <code>1</code>, so 7 is odd<br><br><strong>Your turn:</strong> ask for a whole number. Print <code>Even</code> if it is even, or <code>Odd</code> if it is odd.",
+ h:"<code>if n % 2 == 0:</code> then print <code>\"Even\"</code>, <code>else:</code> print <code>\"Odd\"</code>.",
+ s:"n = int(input(\"Enter a whole number: \"))\n# print Even or Odd\n",
+ tests:[{inp:["8"],text:"Even"},{inp:["7"],text:"Odd"},{inp:["0"],text:"Even"}]},
+{t:"Secret word",
+ d:"Comparisons work with text too. <code>==</code> checks if two strings match exactly, including capital letters.<br><br><strong>Your turn:</strong> ask the user for the secret word. If they type <code>python</code>, print <code>Access granted</code>. Otherwise print <code>Access denied</code>.",
+ h:"<code>if word == \"python\":</code> The word goes in quotes because it is a string.",
+ s:"word = input(\"Secret word: \")\n# check the word below\n",
+ tests:[{inp:["python"],text:"Access granted"},{inp:["pizza"],text:"Access denied"},{inp:["Python"],text:"Access denied"}]},
+{t:"Is it a solution?",
+ d:"Final challenge: a math checker. The equation is <code>2x + 3 = 11</code>. Ask the user to guess <code>x</code>. Check the guess by putting it into the equation: if <code>2 * x + 3</code> equals <code>11</code>, print <code>Solution</code>. Otherwise print <code>Not a solution</code>.<br><br>Try it with a few guesses. Which number works?",
+ h:"<code>x = int(input(\"Guess x: \"))</code>, then <code>if 2 * x + 3 == 11:</code>. In Python you must write the <code>*</code>. <code>2x</code> does not work.",
+ s:"# Equation: 2x + 3 = 11\n",
+ tests:[{inp:["4"],text:"Solution"},{inp:["5"],text:"Not a solution"},{inp:["0"],text:"Not a solution"}]}
+];
+var cur=0,done={},busy=false;
+var $=function(i){return document.getElementById(i)};
+var out=$("out"),code=$("code");
+var saved=[];
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function tabs(){
+ $("tabs").innerHTML="";
+ EX.forEach(function(e,i){
+  var b=document.createElement("button");
+  b.className="tab"+(done[i]?" done":"");
+  b.textContent=(i+1)+". "+e.t;
+  if(i===cur)b.setAttribute("aria-current","true");
+  b.onclick=function(){if(busy)return;saved[cur]=code.value;cur=i;load()};
+  $("tabs").appendChild(b);
+ });
+}
+function load(){
+ var e=EX[cur];
+ $("lesson").innerHTML="<h2>Step "+(cur+1)+": "+esc(e.t)+"</h2><p>"+e.d+"</p><details><summary>Need a hint?</summary><p>"+e.h+"</p></details>";
+ code.value=saved[cur]!==undefined?saved[cur]:e.s;
+ out.textContent="";$("results").innerHTML="";tabs();
+}
+code.addEventListener("keydown",function(ev){
+ if(ev.key==="Tab"){ev.preventDefault();code.setRangeText("    ",code.selectionStart,code.selectionEnd,"end")}
+});
+function setBusy(v){busy=v;["run","check","reset"].forEach(function(i){$(i).disabled=v})}
+function askInput(p){
+ return new Promise(function(res){
+  out.textContent+=p;$("inrow").style.display="flex";$("inbox").value="";$("inbox").focus();
+  function go(){
+   var v=$("inbox").value;
+   $("inbox").removeEventListener("keydown",key);$("send").removeEventListener("click",go);
+   $("inrow").style.display="none";out.textContent+=v+"\n";
+   Sk.execStart=new Date();res(v);
+  }
+  function key(ev){if(ev.key==="Enter")go()}
+  $("inbox").addEventListener("keydown",key);$("send").addEventListener("click",go);
+ });
+}
+function runPy(src,queue,onOut){
+ Sk.configure({
+  output:onOut,
+  read:function(f){if(Sk.builtinFiles===undefined||Sk.builtinFiles.files[f]===undefined)throw"File not found: '"+f+"'";return Sk.builtinFiles.files[f]},
+  __future__:Sk.python3,
+  inputfunTakesPrompt:true,
+  inputfun:function(p){
+   if(queue){if(!queue.length)throw new Error("Your program asked for more input than expected.");return queue.shift()}
+   return askInput(p);
+  },
+  execLimit:10000,yieldLimit:100
+ });
+ return Sk.misceval.asyncToPromise(function(){return Sk.importMainWithBody("<stdin>",false,src,true)});
+}
+function errText(e){return e&&e.toString?e.toString():String(e)}
+function noEngine(){
+ if(typeof Sk==="undefined"||!Sk.builtinFiles){out.textContent="The Python engine did not load. Reload this page. If it still does not work, tell your teacher.";return true}
+ return false;
+}
+$("run").onclick=function(){
+ out.textContent="";$("results").innerHTML="";saved[cur]=code.value;
+ if(noEngine())return;
+ setBusy(true);
+ runPy(code.value,null,function(t){out.textContent+=t}).then(function(){
+  out.textContent+="\n— finished —"
+ }).catch(function(e){out.textContent+="\nError: "+errText(e)}).then(function(){setBusy(false);$("inrow").style.display="none"});
+};
+function same(t,got){
+ var a=got.trim().split("\n").map(function(s){return s.trim()}).join("\n");
+ if(t.num!==undefined){var ls=a.split("\n"),v=parseFloat(ls[ls.length-1]);return ls.length===1&&!isNaN(v)&&Math.abs(v-t.num)<1e-6}
+ return a===t.text;
+}
+$("check").onclick=async function(){
+ out.textContent="";var R=$("results");R.innerHTML="";saved[cur]=code.value;
+ if(noEngine())return;
+ var nm=$("sname").value.trim();
+ if(!nm){R.innerHTML="<div class='res fail'><b>Type your first and last name at the top of the page, then check again.</b></div>";$("sname").focus();return}
+ setBusy(true);
+ var tests=EX[cur].tests,pass=0;
+ for(var i=0;i<tests.length;i++){
+  var t=tests[i],got="",err=null;
+  try{await runPy(code.value,t.inp.slice(),function(x){got+=x})}catch(e){err=errText(e)}
+  var ok=!err&&same(t,got);if(ok)pass++;
+  var inTxt=t.inp.length?"typed: "+t.inp.join(", ")+"\n":"";
+  var d=document.createElement("div");d.className="res "+(ok?"pass":"fail");
+  d.innerHTML=ok?"<b class='p'>Passed</b> Test "+(i+1)+" <code>\n"+esc(inTxt+got.trim())+"</code>"
+   :"<b class='f'>Not yet</b> Test "+(i+1)+" <code>\n"+esc(inTxt)+"expected:\n"+esc(t.text!==undefined?(t.text===""?"(nothing)":t.text):String(t.num))+"\n"+(err?"error: "+esc(err)+(/bad input|Indentation|bad token/i.test(err)?"\n\nTip: check that the if and else lines end with a colon :, and that the line under them is indented with Tab.":""):"you printed:\n"+esc(got.trim()||"(nothing)"))+"</code>";
+  R.appendChild(d);
+ }
+ var s=document.createElement("div");s.className="res "+(pass===tests.length?"pass":"fail");
+ var last=cur===EX.length-1;
+ s.innerHTML="<b>"+(pass===tests.length?(last?"You did it! Your programs can make decisions.":"All "+tests.length+" tests passed. On to step "+(cur+2)+"!"):pass+" of "+tests.length+" tests passed. Fix your code and check again.")+"</b>";
+ R.appendChild(s);
+ if(pass===tests.length){var st=document.createElement("div");st.className="stamp";st.textContent="✓ Step "+(cur+1)+" of "+EX.length+" complete: "+nm+", "+new Date().toLocaleDateString();R.appendChild(st);st.scrollIntoView({block:"nearest"})}
+ if(pass===tests.length){done[cur]=true;tabs()}
+ setBusy(false);
+};
+$("reset").onclick=function(){saved[cur]=undefined;code.value=EX[cur].s;out.textContent="";$("results").innerHTML=""};
+load();
+</script>
+</body>
+</html>
