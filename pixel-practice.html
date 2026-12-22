@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel Art Practice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f6f8fb;--grid:#dbe4f0;--panel:#fff;--ink:#1b2433;--mute:#5b677a;--line:#c9d3e2;--accent:#1f4fd8;--accent-ink:#fff;--ok:#12794a;--bad:#b3261e;--code:#0f1b33;--code-ink:#e8eefc;--cell:#eef2f8;--cellline:#c3cede;--target:#9aa7bb}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--grid:#1c2535;--panel:#171e2b;--ink:#e6ebf5;--mute:#98a4b8;--line:#2d3850;--accent:#7a9cff;--accent-ink:#0b1226;--ok:#4cc98b;--bad:#ff8a80;--code:#0a0f19;--code-ink:#e6ebf5;--cell:#1d2636;--cellline:#34415a;--target:#6c7a93}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{margin:0 0 14px;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tab{font:inherit;font-size:.95rem;padding:7px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;cursor:pointer}
+.tab[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:bold}
+.tab.done::after{content:" ✓";color:var(--ok);font-weight:bold}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.2rem}
+.card p{margin:.4em 0;max-width:70ch}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em}
+code.ex{display:block;white-space:pre;overflow:auto;margin:10px 0;padding:10px 12px;border-radius:6px;background:var(--code);color:var(--code-ink);font-size:.95rem;line-height:1.5}
+details{margin-top:8px;color:var(--mute)}
+summary{cursor:pointer}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+.label{font-size:.9rem;color:var(--mute);margin:0 0 6px}
+.boxrow{font:18px ui-monospace,Menlo,Consolas,monospace;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.boxrow input{width:3.2em;padding:6px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);font:18px ui-monospace,Menlo,Consolas,monospace;text-align:center}
+textarea{width:100%;height:150px;resize:vertical;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--code);color:var(--code-ink);font:16px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.colorlabel{font-weight:bold;margin:10px 0 4px}
+.choices{display:flex;flex-wrap:wrap;gap:10px}
+.choice{flex:1;min-width:120px;border:2px solid var(--line);border-radius:8px;padding:8px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;text-align:center}
+.choice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.bar{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+button.act{font:inherit;padding:8px 18px;border-radius:6px;border:1px solid var(--accent);cursor:pointer;background:var(--accent);color:var(--accent-ink);font-weight:bold}
+button.alt{background:transparent;color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+svg.grid{width:100%;max-width:440px;display:block;margin:0 auto}
+.key{font-size:.85rem;color:var(--mute);text-align:center;margin-top:4px}
+.res{margin:6px 0;padding:8px 10px;border-left:4px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0;white-space:pre-wrap}
+.res.pass{border-color:var(--ok)}.res.fail{border-color:var(--bad)}
+.note{color:var(--mute);font-size:.85rem;margin-top:18px}
+.namebox{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.namebox label{font-weight:bold}
+.namebox input{flex:1;min-width:180px;max-width:360px;padding:8px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);font:16px Georgia,serif}
+.stamp{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--ok);color:#fff;font-weight:bold;font-size:1.05rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Pixel Art Practice</h1>
+<p class="sub">Use domain and range to place colored blocks on a 16 × 16 grid, the same way you will in Desmos.</p>
+<div class="card namebox"><label for="sname">Your first and last name:</label><input id="sname" autocomplete="off" placeholder="Type your name before you start"></div>
+<div class="tabs" id="tabs"></div>
+<div class="card" id="lesson"></div>
+<div class="card work">
+ <div>
+  <p class="label">Your answer</p>
+  <div id="answer"></div>
+  <div class="bar"><button class="act" id="check">Check my answer</button><button class="act alt" id="reset">Reset</button></div>
+ </div>
+ <div>
+  <p class="label">Grid (Quadrant I)</p>
+  <svg class="grid" id="grid" viewBox="-1.4 -1.3 19.2 18.6" role="img" aria-label="16 by 16 coordinate grid"></svg>
+  <p class="key" id="key"></p>
+ </div>
+</div>
+<div class="card"><p class="label">Results</p><div id="results"><p class="res">Press Check my answer when you are ready.</p></div></div>
+<p class="note">Progress is not saved if you close or refresh this page.</p>
+</div>
+<script>
+var COLORS={blue:"#2563eb",red:"#dc2626",black:"#1f2937",green:"#16a34a",brown:"#92400e"};
+function R(x1,x2,y1,y2){return {x1:x1,x2:x2,y1:y1,y2:y2}}
+var EX=[
+{t:"Read a rectangle",type:"box",color:"blue",target:R(2,5,3,6),
+ d:"Each colored block in pixel art is a rectangle. You describe a rectangle with its <strong>domain</strong> and <strong>range</strong>:<br>&bull; <strong>Domain</strong> = the x values, left to right<br>&bull; <strong>Range</strong> = the y values, bottom to top<br><br>The light dashed squares on the grid make a rectangle. Read where its edges are and fill in the boxes. Your rectangle appears in blue as you type, so you can see if it lines up.",
+ h:"The left edge is at x = 2 and the right edge at x = 5. Now find the bottom and top edges on the y-axis."},
+{t:"Tall column",type:"box",color:"red",target:R(13,15,1,14),
+ d:"Same idea, different shape. This red column is tall and skinny. Find its domain (left and right edges) and range (bottom and top edges).",
+ h:"Count along the bottom for the domain, then up the side for the range. The column is 2 units wide."},
+{t:"Which shape?",type:"choice",expr:"{1 ≤ x ≤ 6}{2 ≤ y ≤ 4}",
+ opts:[R(2,4,1,6),R(1,6,2,4),R(1,6,2,5)],answer:1,
+ d:"Now go the other way. Here is a domain and range:<code class=\"ex\">{1 ≤ x ≤ 6}{2 ≤ y ≤ 4}</code>Which picture shows this rectangle? Click it, then check your answer.",
+ h:"The domain {1 ≤ x ≤ 6} makes it 5 units wide. The range {2 ≤ y ≤ 4} makes it 2 units tall. Look for the short, wide rectangle."},
+{t:"Write it for Desmos",type:"expr",colors:["black"],target:{black:[R(1,7,8,9)]},
+ d:"In Desmos you type one line for each block. Start with <code>y ≥ 0</code>, which tells Desmos to shade, then add the domain and range in curly braces. This line makes the blue block from Step 1:<code class=\"ex\">y ≥ 0 {2 ≤ x ≤ 5}{3 ≤ y ≤ 6}</code>To type ≤, type <code>&lt;=</code>. Desmos and this page both change it to ≤ for you.<br><br><strong>Your turn:</strong> write the Desmos line for the black bar on the grid.",
+ h:"The bar goes from x = 1 to x = 7 and from y = 8 to y = 9: <code>y ≥ 0 {1 ≤ x ≤ 7}{8 ≤ y ≤ 9}</code>"},
+{t:"Stairs",type:"expr",colors:["black"],target:{black:[R(1,7,8,9),R(3,7,9,10),R(5,7,10,11)]},
+ d:"Most shapes need more than one rectangle. These stairs take 3. Write one Desmos line for each step of the stairs, one line under the other. Your blocks show up on the grid as you type.",
+ h:"Bottom step: <code>y ≥ 0 {1 ≤ x ≤ 7}{8 ≤ y ≤ 9}</code>. The next step starts at x = 3 and is one unit higher. The top step starts at x = 5."},
+{t:"Mini picture",type:"expr",colors:["green","brown"],target:{green:[R(5,11,8,12),R(6,10,12,14)],brown:[R(7,9,3,8)]},
+ d:"Final challenge: a tree with two colors, just like your real project. In Desmos you put each color in its own folder. Here you get one box per color.<br><br>Write the lines for the <strong>green</strong> leaves (they take 2 rectangles) and the <strong>brown</strong> trunk (1 rectangle). There is more than one right way to split the leaves, and any way that covers the same squares counts.",
+ h:"Trunk: x from 7 to 9, y from 3 to 8. Leaves: a wide block from y = 8 to y = 12, then a narrower block on top from y = 12 to y = 14."}
+];
+var cur=0,done={},saved=[],pick=[];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function tabs(){
+ $("tabs").innerHTML="";
+ EX.forEach(function(e,i){
+  var b=document.createElement("button");b.className="tab"+(done[i]?" done":"");
+  b.textContent=(i+1)+". "+e.t;if(i===cur)b.setAttribute("aria-current","true");
+  b.onclick=function(){save();cur=i;load()};$("tabs").appendChild(b);
+ });
+}
+function cells(r){var s=[];for(var x=r.x1;x<r.x2;x++)for(var y=r.y1;y<r.y2;y++)s.push(x+","+y);return s}
+function cellSet(list){var s={};list.forEach(function(r){cells(r).forEach(function(c){s[c]=1})});return s}
+function sameSet(a,b){var ka=Object.keys(a),kb=Object.keys(b);if(ka.length!==kb.length)return false;for(var i=0;i<ka.length;i++)if(!b[ka[i]])return false;return true}
+function rectSvg(r,fill,op,dash){
+ return '<rect x="'+r.x1+'" y="'+(16-r.y2)+'" width="'+(r.x2-r.x1)+'" height="'+(r.y2-r.y1)+'" fill="'+fill+'" fill-opacity="'+op+'"'+(dash?' stroke="var(--target)" stroke-width="0.12" stroke-dasharray="0.3 0.2"':'')+'/>';
+}
+function baseGrid(){
+ var s='<rect x="0" y="0" width="16" height="16" fill="var(--cell)"/>';
+ for(var i=0;i<=16;i++){
+  s+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="16" stroke="var(--cellline)" stroke-width="'+(i%4===0?0.06:0.03)+'"/>';
+  s+='<line x1="0" y1="'+i+'" x2="16" y2="'+i+'" stroke="var(--cellline)" stroke-width="'+(i%4===0?0.06:0.03)+'"/>';
+  if(i%2===0){s+='<text x="'+i+'" y="16.75" font-size="0.55" text-anchor="middle" fill="var(--mute)">'+i+'</text>';
+   s+='<text x="-0.35" y="'+(16-i+0.2)+'" font-size="0.55" text-anchor="end" fill="var(--mute)">'+i+'</text>';}
+ }
+ s+='<line x1="0" y1="16" x2="16.6" y2="16" stroke="var(--ink)" stroke-width="0.08"/><line x1="0" y1="16" x2="0" y2="-0.4" stroke="var(--ink)" stroke-width="0.08"/>';
+ s+='<text x="17.1" y="16.2" font-size="0.6" fill="var(--ink)">x</text><text x="0" y="-0.6" font-size="0.6" text-anchor="middle" fill="var(--ink)">y</text>';
+ return s;
+}
+function targetCellsSvg(set,fill){var s="";Object.keys(set).forEach(function(c){var p=c.split(",");s+=rectSvg(R(+p[0],+p[0]+1,+p[1],+p[1]+1),fill||"var(--target)",0.22,true)});return s}
+function parseLine(line){
+ var t=line.replace(/<=/g,"≤").replace(/>=/g,"≥").replace(/\s+/g," ").trim();
+ if(!t)return null;
+ if(!/y\s*≥\s*0/.test(t))return {err:"Start the line with y ≥ 0 so Desmos knows to shade: "+line.trim()};
+ var re=/\{\s*(-?\d+(?:\.\d+)?)\s*(≤|<)\s*([xy])\s*(≤|<)\s*(-?\d+(?:\.\d+)?)\s*\}/g,m,g={};
+ while((m=re.exec(t))){g[m[3]]=[+m[1],+m[5]]}
+ if(!g.x||!g.y)return {err:"I need both a {… ≤ x ≤ …} part and a {… ≤ y ≤ …} part, each in curly braces: "+line.trim()};
+ var r=R(g.x[0],g.x[1],g.y[0],g.y[1]);
+ if([r.x1,r.x2,r.y1,r.y2].some(function(v){return v!==Math.round(v)}))return {err:"Use whole numbers so the block lines up with the grid: "+line.trim()};
+ if(r.x1>=r.x2||r.y1>=r.y2)return {err:"The smaller number goes first, like {2 ≤ x ≤ 5}: "+line.trim()};
+ if(r.x1<0||r.y1<0||r.x2>16||r.y2>16)return {err:"Stay inside the 0 to 16 grid: "+line.trim()};
+ return {rect:r};
+}
+function parseBox(id){
+ var lines=($(id)?$(id).value:"").split("\n"),rects=[],errs=[];
+ lines.forEach(function(l){var p=parseLine(l);if(!p)return;if(p.err)errs.push(p.err);else rects.push(p.rect)});
+ return {rects:rects,errs:errs};
+}
+function boxVals(){var v=["bx1","bx2","by1","by2"].map(function(i){var s=$(i).value.trim();return s===""?NaN:Number(s)});return v}
+function draw(){
+ var e=EX[cur],s=baseGrid(),key="";
+ if(e.type==="box"){
+  s+=targetCellsSvg(cellSet([e.target]),COLORS[e.color]);
+  var v=boxVals();
+  if(v.every(function(n){return !isNaN(n)})&&v[0]<v[1]&&v[2]<v[3])s+=rectSvg(R(v[0],v[1],v[2],v[3]),COLORS[e.color],0.75);
+  key="Light dashed squares = the shape to match. Solid "+e.color+" = your answer.";
+ }else if(e.type==="choice"){
+  key="Pick the matching picture on the left.";
+  if(pick[cur]!==undefined)s+=rectSvg(e.opts[pick[cur]],COLORS.blue,0.75);
+ }else{
+  e.colors.forEach(function(c){s+=targetCellsSvg(cellSet(e.target[c]),COLORS[c])});
+  e.colors.forEach(function(c){parseBox("ta_"+c).rects.forEach(function(r){s+=rectSvg(r,COLORS[c],0.75)})});
+  key="Light dashed squares = the picture to match. Your blocks appear in solid color as you type.";
+ }
+ $("grid").innerHTML=s;$("key").textContent=key;
+}
+function mini(r){return '<svg viewBox="-0.3 -0.3 16.6 16.6" width="100%" aria-hidden="true"><rect x="0" y="0" width="16" height="16" fill="var(--cell)" stroke="var(--cellline)" stroke-width="0.15"/>'+(function(){var s="";for(var i=1;i<16;i++)s+='<line x1="'+i+'" y1="0" x2="'+i+'" y2="16" stroke="var(--cellline)" stroke-width="0.05"/><line x1="0" y1="'+i+'" x2="16" y2="'+i+'" stroke="var(--cellline)" stroke-width="0.05"/>';return s})()+rectSvg(r,COLORS.blue,0.8)+'</svg>'}
+function save(){var e=EX[cur];if(e.type==="box")saved[cur]=boxVals().map(function(n){return isNaN(n)?"":String(n)});else if(e.type==="expr"){saved[cur]={};e.colors.forEach(function(c){saved[cur][c]=$("ta_"+c).value})}}
+function load(){
+ var e=EX[cur];
+ $("lesson").innerHTML="<h2>Step "+(cur+1)+": "+esc(e.t)+"</h2><p>"+e.d+"</p><details><summary>Need a hint?</summary><p>"+e.h+"</p></details>";
+ var a="";
+ if(e.type==="box"){
+  var sv=saved[cur]||["","","",""];
+  a='<div class="boxrow">Domain: { <input id="bx1" inputmode="numeric" aria-label="smallest x" value="'+esc(sv[0])+'"> ≤ x ≤ <input id="bx2" inputmode="numeric" aria-label="largest x" value="'+esc(sv[1])+'"> }</div>'+
+    '<div class="boxrow">Range: { <input id="by1" inputmode="numeric" aria-label="smallest y" value="'+esc(sv[2])+'"> ≤ y ≤ <input id="by2" inputmode="numeric" aria-label="largest y" value="'+esc(sv[3])+'"> }</div>';
+ }else if(e.type==="choice"){
+  a='<p><code>'+esc(e.expr)+'</code></p><div class="choices">'+e.opts.map(function(r,i){return '<button class="choice" data-i="'+i+'" aria-pressed="'+(pick[cur]===i)+'">'+mini(r)+'<b>'+"ABC"[i]+'</b></button>'}).join("")+'</div>';
+ }else{
+  var sv2=saved[cur]||{};
+  a=e.colors.map(function(c){return '<p class="colorlabel" style="color:'+COLORS[c]+'">'+c[0].toUpperCase()+c.slice(1)+' lines</p><textarea id="ta_'+c+'" spellcheck="false" aria-label="'+c+' Desmos lines" placeholder="y ≥ 0 {… ≤ x ≤ …}{… ≤ y ≤ …}">'+esc(sv2[c]||"")+'</textarea>'}).join("");
+ }
+ $("answer").innerHTML=a;
+ $("answer").querySelectorAll("input,textarea").forEach(function(el){el.addEventListener("input",function(){
+  if(el.tagName==="TEXTAREA"&&/<=|>=/.test(el.value)){var p=el.selectionStart,before=el.value.slice(0,p);var nb=before.replace(/<=/g,"≤").replace(/>=/g,"≥");el.value=nb+el.value.slice(p).replace(/<=/g,"≤").replace(/>=/g,"≥");el.setSelectionRange(nb.length,nb.length)}
+  draw()})});
+ $("answer").querySelectorAll(".choice").forEach(function(b){b.onclick=function(){pick[cur]=+b.dataset.i;load()}});
+ $("results").innerHTML='<p class="res">Press Check my answer when you are ready.</p>';
+ tabs();draw();
+}
+function result(ok,msg){
+ var R0=$("results");R0.innerHTML="";
+ var d=document.createElement("div");d.className="res "+(ok?"pass":"fail");d.textContent=msg;R0.appendChild(d);
+ if(ok){var nm=$("sname").value.trim();var st=document.createElement("div");st.className="stamp";st.textContent="✓ Step "+(cur+1)+" of "+EX.length+" complete: "+nm+", "+new Date().toLocaleDateString();R0.appendChild(st);done[cur]=true;tabs();st.scrollIntoView({block:"nearest"})}
+}
+$("check").onclick=function(){
+ var e=EX[cur];
+ if(!$("sname").value.trim()){$("results").innerHTML='<div class="res fail">Type your first and last name at the top of the page, then check again.</div>';$("sname").focus();return}
+ if(e.type==="box"){
+  var v=boxVals();
+  if(v.some(isNaN))return result(false,"Fill in all four boxes with numbers.");
+  var t=e.target,bad=[];
+  if(v[0]!==t.x1||v[1]!==t.x2)bad.push("Domain (x) is not right yet. Check the left and right edges.");
+  if(v[2]!==t.y1||v[3]!==t.y2)bad.push("Range (y) is not right yet. Check the bottom and top edges.");
+  return bad.length?result(false,bad.join("\n")):result(true,(cur===EX.length-1?"":"Correct! On to step "+(cur+2)+".")+"\nDomain {"+t.x1+" ≤ x ≤ "+t.x2+"}, Range {"+t.y1+" ≤ y ≤ "+t.y2+"}");
+ }
+ if(e.type==="choice"){
+  if(pick[cur]===undefined)return result(false,"Click one of the pictures first.");
+  return pick[cur]===e.answer?result(true,"Correct! Picture "+"ABC"[e.answer]+" is 5 wide (x from 1 to 6) and 2 tall (y from 2 to 4). On to step "+(cur+2)+"."):result(false,"Not that one. Count how wide the domain makes it and how tall the range makes it, then try again.");
+ }
+ var msgs=[],ok=true;
+ e.colors.forEach(function(c){
+  var p=parseBox("ta_"+c),name=c[0].toUpperCase()+c.slice(1);
+  if(p.errs.length){ok=false;msgs.push(name+": "+p.errs.join("\n"));return}
+  if(!p.rects.length){ok=false;msgs.push(name+": type at least one line.");return}
+  var want=cellSet(e.target[c]),got=cellSet(p.rects);
+  if(!sameSet(want,got)){ok=false;
+   var miss=Object.keys(want).filter(function(k){return !got[k]}).length,extra=Object.keys(got).filter(function(k){return !want[k]}).length;
+   msgs.push(name+": not a match yet."+(miss?" "+miss+" square"+(miss>1?"s are":" is")+" still empty.":"")+(extra?" "+extra+" square"+(extra>1?"s are":" is")+" colored outside the picture.":""));}
+ });
+ if(ok)msgs.push(cur===EX.length-1?"You did it! Your tree matches. You are ready to build your own pixel art in Desmos.":"All blocks match. On to step "+(cur+2)+".");
+ result(ok,msgs.join("\n"));
+};
+$("reset").onclick=function(){saved[cur]=undefined;pick[cur]=undefined;load()};
+load();
+</script>
+</body>
+</html>
